@@ -37,6 +37,11 @@ def main():
                             st.success("✅ LM Studio Connected")
                         else:
                             st.error("❌ LM Studio Connection Failed")
+                    elif component == "embedding_model":
+                        if status:
+                            st.success("✅ Embedding Model Available")
+                        else:
+                            st.error("❌ Embedding Model Unavailable")
                     elif component == "vector_store":
                         st.info(f"📊 Vector Store: {status}")
         
@@ -53,6 +58,7 @@ def main():
             if st.button("Process Uploaded PDFs"):
                 progress_bar = st.progress(0)
                 total_chunks = 0
+                processed = 0
                 
                 for i, uploaded_file in enumerate(uploaded_files):
                     # Save uploaded file temporarily
@@ -62,9 +68,13 @@ def main():
                     
                     try:
                         # Process the PDF
-                        chunks = rag_system.add_pdf(tmp_path)
+                        chunks = rag_system.add_pdf(tmp_path, source=uploaded_file.name)
                         total_chunks += chunks
-                        st.success(f"✅ {uploaded_file.name}: {chunks} chunks")
+                        processed += 1
+                        if chunks:
+                            st.success(f"✅ {uploaded_file.name}: {chunks} chunks")
+                        else:
+                            st.warning(f"⚠️ {uploaded_file.name}: no text found (scanned PDF?)")
                     except Exception as e:
                         st.error(f"❌ Error processing {uploaded_file.name}: {e}")
                     finally:
@@ -74,7 +84,7 @@ def main():
                     # Update progress
                     progress_bar.progress((i + 1) / len(uploaded_files))
                 
-                st.success(f"🎉 Processed {len(uploaded_files)} files, created {total_chunks} chunks")
+                st.success(f"🎉 Processed {processed} of {len(uploaded_files)} files, created {total_chunks} chunks")
         
         # Directory processing
         st.subheader("Process Directory")
@@ -83,8 +93,10 @@ def main():
         if directory_path and st.button("Process Directory"):
             try:
                 with st.spinner("Processing directory..."):
-                    total_chunks, num_files = rag_system.add_pdfs_from_directory(directory_path)
+                    total_chunks, num_files, errors = rag_system.add_pdfs_from_directory(directory_path)
                     st.success(f"✅ Processed {num_files} files, created {total_chunks} chunks")
+                    for file_name, error in errors.items():
+                        st.error(f"❌ Error processing {file_name}: {error}")
             except Exception as e:
                 st.error(f"❌ Error: {e}")
     
