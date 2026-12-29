@@ -25,12 +25,13 @@ A local Retrieval-Augmented Generation (RAG) system for PDF documents using Lang
    pip install -r requirements.txt
    ```
 
-2. **Configure LM Studio**:
+3. **Configure LM Studio**:
    - Start LM Studio and load your `microsoft/phi-4-mini-reasoning` model
+   - Also load the embedding model `text-embedding-nomic-embed-text-v1.5`
    - Ensure it's running on `http://localhost:1234`
    - Update `.env` file if using different settings
 
-3. **Run the Application**:
+4. **Run the Application**:
    ```bash
    streamlit run streamlit_app.py
    ```
@@ -64,6 +65,23 @@ Edit `.env` file to customize:
 - `OPENAI_API_BASE`: LM Studio endpoint (default: http://localhost:1234/v1)
 - `OPENAI_API_KEY`: API key (default: lm-studio)
 - `MODEL_NAME`: Model name (default: microsoft/phi-4-mini-reasoning)
+- `EMBEDDING_MODEL`: Embedding model name (default: text-embedding-nomic-embed-text-v1.5)
+- `MAX_TOKENS`: Response limit, including a reasoning model's thinking (default: 4096)
+
+## Stored data
+
+The index is kept in `./chroma_db`. Adding a file with the same name (upload) or path
+(directory) again replaces its earlier chunks. To start over, or after changing
+`EMBEDDING_MODEL`, stop the app and delete that directory.
+
+## Tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+The tests use a fake LM Studio server, so no model is needed.
 
 ## Architecture
 
@@ -75,6 +93,6 @@ Edit `.env` file to customize:
 
 ## Requirements
 
-- Python 3.8+
+- Python 3.11+
 - LM Studio running locally
 - PDF files for processing

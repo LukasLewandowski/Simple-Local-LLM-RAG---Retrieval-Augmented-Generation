@@ -1,8 +1,8 @@
-import os
-import PyPDF2
-from typing import List, Dict
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.schema import Document
+from typing import Dict, List, Optional
+
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pypdf import PdfReader
 
 class PDFProcessor:
     def __init__(self, chunk_size: int = 500, chunk_overlap: int = 150):
@@ -14,12 +14,12 @@ class PDFProcessor:
             length_function=len,
         )
     
-    def extract_text_from_pdf(self, pdf_path: str) -> List[Dict]:
+    def extract_text_from_pdf(self, pdf_path: str, source: Optional[str] = None) -> List[Dict]:
         """Extract text from PDF and filter pages with less than 20 characters"""
         pages_data = []
         
         with open(pdf_path, 'rb') as file:
-            pdf_reader = PyPDF2.PdfReader(file)
+            pdf_reader = PdfReader(file)
             
             for page_num, page in enumerate(pdf_reader.pages):
                 text = page.extract_text()
@@ -29,7 +29,7 @@ class PDFProcessor:
                     pages_data.append({
                         'page_number': page_num + 1,
                         'text': text.strip(),
-                        'source': pdf_path
+                        'source': source or pdf_path
                     })
         
         return pages_data
@@ -55,12 +55,12 @@ class PDFProcessor:
         
         return documents
     
-    def process_pdf(self, pdf_path: str) -> List[Document]:
-        """Complete PDF processing pipeline"""
+    def process_pdf(self, pdf_path: str, source: Optional[str] = None) -> List[Document]:
+        """Complete PDF processing pipeline; source overrides the name stored for the file"""
         print(f"Processing PDF: {pdf_path}")
         
         # Extract text from PDF
-        pages_data = self.extract_text_from_pdf(pdf_path)
+        pages_data = self.extract_text_from_pdf(pdf_path, source)
         print(f"Extracted {len(pages_data)} valid pages")
         
         # Chunk the documents
